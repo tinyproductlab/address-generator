@@ -292,7 +292,7 @@
       streets: ['Oakwood Ave', 'Market St', 'Sunset Blvd', 'Maple Drive', 'Harbor Road', 'Cedar Lane'],
       house: (r) => String(r.int(100, 9899)),
       postal: (r, admin, pre) => `${pre ? pre + r.digits(2) : r.digits(5)}`,
-      phone: (r) => `+1 (${r.pick(['415', '212', '312', '305', '206'])}) 555-${r.digits(4)}`,
+      phone: (r, areaCode) => `+1 (${areaCode}) 555-01${r.digits(2)}`,
       localFormat: (p) => [`${p.house} ${p.street}`, `${p.city}, ${p.adminCode} ${p.postal}`, 'United States'],
       intlFormat: (p) => [`${p.house} ${p.street}, ${p.city}, ${p.adminCode} ${p.postal}, United States`],
       last: ['Miller', 'Brown', 'Davis', 'Wilson', 'Moore', 'Taylor', 'Anderson'],
@@ -1577,6 +1577,19 @@
     return { admin, city, streets, postals: cityInfo.postals, district: districts ? rng.pick(districts) : '' };
   }
 
+  // One in-service geographic area code per city, including the tax-free state presets.
+  // https://www.nanpa.com/resources/area-code-maps
+  const US_AREA_CODES = {
+    'Los Angeles': '213', 'San Francisco': '415', 'San Diego': '619', Sacramento: '916',
+    'New York': '212', Buffalo: '716', Albany: '518',
+    Austin: '512', Dallas: '214', Houston: '713',
+    Miami: '305', Orlando: '407', Tampa: '813',
+    Seattle: '206', Tacoma: '253', Chicago: '312', Springfield: '217',
+    Wilmington: '302', Dover: '302', Newark: '302',
+    Billings: '406', Missoula: '406', Helena: '406',
+    Portland: '503', Salem: '503', Eugene: '541'
+  };
+
   // Public GB/T 2260 subdivisions, matched to the city or district in the generated address.
   const CN_ADMINISTRATIVE_CODES = {
     '朝阳区': '110105', '海淀区': '110108', '东城区': '110101', '西城区': '110102',
@@ -1620,7 +1633,8 @@
     const localLines = p.localFormat(parts);
     const intlLines = p.intlFormat(parts);
     const email = buildEmail(rng, p, rFirst, rLast, birth.getFullYear());
-    const phone = p.phone(rng);
+    const phoneAreaCode = p.code === 'US' ? US_AREA_CODES[parts.city] : undefined;
+    const phone = p.phone(rng, phoneAreaCode);
     const billing = intlLines.join(', ');
     const card = generateCard(rng, p, nameRoman, billing);
     const salary = rng.int(p.salary[0], p.salary[1]);
@@ -1680,7 +1694,7 @@
       ? {
         // The SSA never assigns 900-series SSNs. NANPA reserves 555-01xx for fictional use.
         testSsn: `900-${usRng.digits(2).replace(/^00$/, '01')}-${usRng.digits(4).replace(/^0000$/, '0001')}`,
-        fax: `${phone.split(' 555-')[0]} 555-01${usRng.digits(2)}`,
+        fax: `+1 (${phoneAreaCode}) 555-01${usRng.digits(2)}`,
         monthlySalary: Number((salary / 12).toFixed(2)),
         testPassportNumber: `US-${usRng.hex(8).toUpperCase()}`,
         passportIssuedOn: dateString(today),
@@ -1703,7 +1717,9 @@
         ...(administrativeCode && { administrativeCode }),
         countryCode: p.code, countryNative: p.nativeName
       },
-      phone, email,
+      phone,
+      ...(phoneAreaCode && { phoneAreaCode }),
+      email,
       card,
       work: {
         job: rng.pick(p.jobs), company: rng.pick(p.companies),
@@ -1826,6 +1842,7 @@
       id.address.postal ? row(t('fPostal'), id.address.postal) : '',
       row(t('fCountry'), v.country),
       row(t('fTimezone'), id.account.timezone),
+      id.phoneAreaCode ? row(t('fPhoneAreaCode'), id.phoneAreaCode) : '',
       row(t('fPhone'), id.phone),
       id.usFields ? row(t('fFax'), id.usFields.fax) : '',
       row(t('fEmail'), id.email),
@@ -2142,7 +2159,10 @@
     }
     if (fields.includes('city')) out.city = id.address.city;
     if (fields.includes('postal')) out.postalCode = id.address.postal;
-    if (fields.includes('phone')) out.phone = id.phone;
+    if (fields.includes('phone')) {
+      out.phone = id.phone;
+      if (id.phoneAreaCode) out.phoneAreaCode = id.phoneAreaCode;
+    }
     if (fields.includes('email')) out.email = id.email;
     if (fields.includes('company')) out.company = id.work.company;
     if (fields.includes('job')) out.job = id.work.job;
@@ -2254,6 +2274,7 @@
       ...(id.address.administrativeCode ? [`${t('fAdministrativeCode')}: ${id.address.administrativeCode}`] : []),
       `${t('fPostal')}: ${id.address.postal}`,
       `${t('fCountry')}: ${v.country}`,
+      ...(id.phoneAreaCode ? [`${t('fPhoneAreaCode')}: ${id.phoneAreaCode}`] : []),
       `${t('fPhone')}: ${id.phone}`,
       ...(id.usFields ? [`${t('fFax')}: ${id.usFields.fax}`] : []),
       `${t('fEmail')}: ${id.email}`,

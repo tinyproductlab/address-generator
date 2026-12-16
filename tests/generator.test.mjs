@@ -235,6 +235,23 @@ test('美国测试证件字段、传真和月薪可复现并可选导出', () =>
   assert.deepEqual(G.flatten(G.generateIdentity('us-fields'), fields), {});
 });
 
+test('美国电话与传真使用生成城市的区号，区号随电话导出', () => {
+  G.state.country = 'US';
+  const expected = { 'Los Angeles': '213', 'San Francisco': '415', Houston: '713', Dover: '302', Eugene: '541' };
+  for (const admin of G.PROFILES.US.admins) {
+    for (const city of admin.cities) {
+      G.state.filter = { admin: admin.name, city };
+      const id = G.generateIdentity('city-area-code');
+      assert.match(id.phoneAreaCode, /^[2-9]\d{2}$/);
+      assert.ok(id.phone.startsWith(`+1 (${id.phoneAreaCode}) 555-01`));
+      assert.ok(id.usFields.fax.startsWith(`+1 (${id.phoneAreaCode}) 555-01`));
+      assert.equal(G.flatten(id, ['phone']).phoneAreaCode, id.phoneAreaCode);
+      if (expected[city]) assert.equal(id.phoneAreaCode, expected[city]);
+    }
+  }
+  G.state.filter = { admin: null, city: null };
+});
+
 test('中国行政区划代码随所选城市或区县变化，并随地址导出', () => {
   G.state.country = 'CN';
   for (const [admin, city, code] of [
@@ -508,7 +525,7 @@ test('批量字段扁平化：银行卡展开为多列，snake_case 命名可切
   const id = G.generateIdentity('batch-1');
   const camel = G.flatten(id, ['name', 'gender', 'address', 'city', 'postal', 'phone', 'email', 'card', 'uuid']);
   assert.deepEqual(Object.keys(camel), [
-    'name', 'nameRoman', 'gender', 'address', 'city', 'postalCode', 'phone', 'email',
+    'name', 'nameRoman', 'gender', 'address', 'city', 'postalCode', 'phone', 'phoneAreaCode', 'email',
     'cardBrand', 'cardNumber', 'cardExpiry', 'cardCvv', 'uuid'
   ]);
   assert.ok(!G.luhnValid(camel.cardNumber.replace(/ /g, '')));

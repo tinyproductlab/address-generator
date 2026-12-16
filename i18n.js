@@ -695,5 +695,8 @@
   });
   Object.assign(T['zh-CN'], { fTestSsn: '社会保障号（SSN）', fFax: '传真', fMonthlySalary: '月薪', fTestPassportNumber: '护照号', fPassportIssuedOn: '护照签发日期', fPassportExpiresOn: '护照到期日期', fAdministrativeCode: '行政区划代码', fTempMail: '临时邮箱', openTempMail: '打开 Testmail 收件箱 ↗' });
   Object.assign(T['zh-TW'], { fTestSsn: '社會安全號碼（SSN）', fFax: '傳真', fMonthlySalary: '月薪', fTestPassportNumber: '護照號碼', fPassportIssuedOn: '護照簽發日期', fPassportExpiresOn: '護照到期日期', fAdministrativeCode: '行政區劃代碼', fTempMail: '臨時信箱', openTempMail: '開啟 Testmail 收件匣 ↗' });
+  for (const locale of LOCALES) T[locale.code].fPhoneAreaCode = 'Telephone area code';
+  T['zh-CN'].fPhoneAreaCode = '电话区号';
+  T['zh-TW'].fPhoneAreaCode = '電話區碼';
   root.ADDRGEN_I18N = { locales: LOCALES, rtl: RTL, table: T, fallback: 'en' };
 })(typeof globalThis !== 'undefined' ? globalThis : window);
