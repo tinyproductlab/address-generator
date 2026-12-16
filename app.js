@@ -1464,14 +1464,40 @@
   }
   let toastTimer;
   function toast(message) { const el = $('toast'); el.textContent = message; el.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('show'), 1500); }
+  let followPromptShown = false;
+  function showFollowPrompt() {
+    if (followPromptShown) return;
+    const qr = document.querySelector('img.qr');
+    const dialog = document.createElement('dialog');
+    if (!qr || typeof dialog.showModal !== 'function') return;
+
+    followPromptShown = true;
+    dialog.className = 'follow-prompt';
+    dialog.setAttribute('aria-labelledby', 'followPromptTitle');
+    dialog.innerHTML = `
+      <h2 id="followPromptTitle">${safe(t('followPromptTitle'))}</h2>
+      <p>${safe(t('followPromptHint'))} · ${safe(SITE.wechat)}</p>
+      <img src="${safe(qr.src)}" alt="${safe(qr.alt)}" width="200" height="200">
+      <form method="dialog"><button type="submit" class="btn" autofocus>${safe(t('followPromptDismiss'))}</button></form>`;
+    dialog.addEventListener('close', () => dialog.remove(), { once: true });
+    document.body.appendChild(dialog);
+    dialog.showModal();
+  }
+
   function copyText(text, message = t('copied')) {
-    const done = () => toast(message);
+    const done = () => {
+      toast(message);
+      showFollowPrompt();
+    };
     if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, done));
     else fallbackCopy(text, done);
   }
   function fallbackCopy(text, done) {
     const ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select();
-    try { document.execCommand('copy'); done(); } catch { toast('Copy failed'); } finally { ta.remove(); }
+    let copied = false;
+    try { copied = document.execCommand('copy'); } catch { /* Clipboard unavailable. */ } finally { ta.remove(); }
+    if (copied) done();
+    else toast(t('copyFail'));
   }
 
   // -----------------------------

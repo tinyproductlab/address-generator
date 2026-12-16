@@ -331,3 +331,18 @@ body.sheet-open .install-bar { display: none !important; }
 
 .chip[data-us-batch-field][hidden] { display: none; }
 .v.temp-mail { grid-column: 2 / -1; }
+
+.follow-prompt {
+  width: min(340px, calc(100% - 32px));
+  padding: 24px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--card);
+  color: var(--text);
+  text-align: center;
+}
+.follow-prompt::backdrop { background: rgb(0 0 0 / 55%); }
+.follow-prompt h2 { margin: 0 0 8px; font-size: 20px; }
+.follow-prompt p { margin: 0 0 16px; color: var(--muted); }
+.follow-prompt img { display: block; width: min(200px, 100%); height: auto; margin: 0 auto 16px; }
+.follow-prompt .btn { min-height: 44px; }

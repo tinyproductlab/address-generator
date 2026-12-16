@@ -698,5 +698,20 @@
   for (const locale of LOCALES) T[locale.code].fPhoneAreaCode = 'Telephone area code';
   T['zh-CN'].fPhoneAreaCode = '电话区号';
   T['zh-TW'].fPhoneAreaCode = '電話區碼';
+  for (const locale of LOCALES) Object.assign(T[locale.code], {
+    followPromptTitle: 'Follow us on WeChat',
+    followPromptHint: 'Scan in WeChat',
+    followPromptDismiss: 'No thanks'
+  });
+  Object.assign(T['zh-CN'], {
+    followPromptTitle: '推荐关注公众号',
+    followPromptHint: '微信扫码关注',
+    followPromptDismiss: '残忍拒绝'
+  });
+  Object.assign(T['zh-TW'], {
+    followPromptTitle: '推薦關注公眾號',
+    followPromptHint: '微信掃碼關注',
+    followPromptDismiss: '殘忍拒絕'
+  });
   root.ADDRGEN_I18N = { locales: LOCALES, rtl: RTL, table: T, fallback: 'en' };
 })(typeof globalThis !== 'undefined' ? globalThis : window);
